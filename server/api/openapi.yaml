@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  description: "API simples para criação, listagem, atualização e remoção de tarefas"
+  title: API de Gerenciamento de Tarefas
+  version: 1.0.0
+servers:
+- description: Servidor local
+  url: http://localhost:3000
+tags:
+- description: Operações relacionadas às tarefas
+  name: Tarefas
+paths:
+  /tarefas:
+    get:
+      operationId: tarefasGET
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Tarefa"
+                type: array
+          description: Lista de tarefas retornada com sucesso
+      summary: Lista todas as tarefas
+      tags:
+      - Tarefas
+      x-eov-operation-handler: controllers/TarefasController
+    post:
+      operationId: tarefasPOST
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovaTarefa"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarefa"
+          description: Tarefa criada com sucesso
+      summary: Cria uma nova tarefa
+      tags:
+      - Tarefas
+      x-eov-operation-handler: controllers/TarefasController
+  /tarefas/{id}:
+    delete:
+      operationId: tarefasIdDELETE
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Tarefa removida com sucesso
+        "404":
+          description: Tarefa não encontrada
+      summary: Remove uma tarefa
+      tags:
+      - Tarefas
+      x-eov-operation-handler: controllers/TarefasController
+    get:
+      operationId: tarefasIdGET
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarefa"
+          description: Tarefa encontrada
+        "404":
+          description: Tarefa não encontrada
+      summary: Busca uma tarefa por ID
+      tags:
+      - Tarefas
+      x-eov-operation-handler: controllers/TarefasController
+    put:
+      operationId: tarefasIdPUT
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizaTarefa"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tarefa"
+          description: Tarefa atualizada com sucesso
+        "404":
+          description: Tarefa não encontrada
+      summary: Atualiza uma tarefa existente
+      tags:
+      - Tarefas
+      x-eov-operation-handler: controllers/TarefasController
+components:
+  schemas:
+    Tarefa:
+      example:
+        titulo: Estudar OpenAPI
+        id: 1
+        dataCriacao: 2026-04-29T10:00:00Z
+        descricao: Ler documentação e praticar exemplos
+        status: pendente
+      properties:
+        id:
+          example: 1
+          type: integer
+        titulo:
+          example: Estudar OpenAPI
+          type: string
+        descricao:
+          example: Ler documentação e praticar exemplos
+          type: string
+        status:
+          enum:
+          - pendente
+          - em_andamento
+          - concluida
+          example: pendente
+          type: string
+        dataCriacao:
+          example: 2026-04-29T10:00:00Z
+          format: date-time
+          type: string
+      required:
+      - dataCriacao
+      - id
+      - status
+      - titulo
+      type: object
+    NovaTarefa:
+      example:
+        titulo: Nova tarefa
+        descricao: Descrição opcional
+        status: pendente
+      properties:
+        titulo:
+          example: Nova tarefa
+          type: string
+        descricao:
+          example: Descrição opcional
+          type: string
+        status:
+          default: pendente
+          enum:
+          - pendente
+          - em_andamento
+          - concluida
+          type: string
+      required:
+      - titulo
+      type: object
+    AtualizaTarefa:
+      example:
+        titulo: titulo
+        descricao: descricao
+        status: pendente
+      properties:
+        titulo:
+          type: string
+        descricao:
+          type: string
+        status:
+          enum:
+          - pendente
+          - em_andamento
+          - concluida
+          type: string
+      type: object
